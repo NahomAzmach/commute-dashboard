@@ -3,6 +3,8 @@ import sharp from 'sharp';
 import { getSeattleCameraCatalog } from './seattleCams';
 import { getWsdotCatalog, type WsdotCamera } from './wsdot';
 import { embedCameraImage, CAMERA_EMBEDDING_MODEL } from './cameraArchiveEmbedding';
+import { findNearestFlow } from './wsdotFlow';
+import { countVehicles } from './vehicleDetect';
 import {
   deleteArchivedImage,
   getCameraArchiveConfig,
@@ -123,9 +125,16 @@ async function updateLastSeen(
 }
 
 async function saveFrame(camera: ArchiveCamera): Promise<{
+  cameraId: number;
+  source: CameraSource;
   outcome: 'stored' | 'duplicate';
   capturedAt: string;
   title: string;
+  sourceBytes: number;
+  imageBytes: number;
+  vehicleCount: number | null;
+  flow: Awaited<ReturnType<typeof findNearestFlow>>;
+  embeddingTokens: number | null;
 }> {
   const config = getCameraArchiveConfig();
   const capturedAt = new Date();
@@ -148,6 +157,10 @@ async function saveFrame(camera: ArchiveCamera): Promise<{
 
   const image = await compressImage(sourceBytes);
   const signature = await differenceHash(image);
+  const [vehicleCount, flow] = await Promise.all([
+    countVehicles(image),
+    findNearestFlow(camera.lat, camera.lon),
+  ]);
   const latest = await getLatestSignature(camera.id, camera.source);
   const elapsed = latest ? capturedAt.getTime() - new Date(latest.last_seen_at).getTime() : Infinity;
   if (
@@ -157,7 +170,20 @@ async function saveFrame(camera: ArchiveCamera): Promise<{
     hammingDistance(signature, latest.signature) <= DEDUPE_HAMMING_DISTANCE
   ) {
     await updateLastSeen(camera.id, camera.source, latest.frame_id, timestamp);
-    return { outcome: 'duplicate', capturedAt: timestamp, title: camera.title };
+    const result = {
+      cameraId: camera.id,
+      source: camera.source,
+      outcome: 'duplicate' as const,
+      capturedAt: timestamp,
+      title: camera.title,
+      sourceBytes: sourceBytes.length,
+      imageBytes: image.length,
+      vehicleCount,
+      flow,
+      embeddingTokens: 0,
+    };
+    await recordObservation(latest.frame_id, result);
+    return result;
   }
 
   const embedding = await embedCameraImage(image);
@@ -183,7 +209,7 @@ async function saveFrame(camera: ArchiveCamera): Promise<{
         last_seen_at: timestamp,
         object_key: objectKey,
         embedding_model: CAMERA_EMBEDDING_MODEL,
-        embedding: formatVector(embedding),
+        embedding: formatVector(embedding.vector),
       }),
     });
   } catch (error) {
@@ -220,7 +246,44 @@ async function saveFrame(camera: ArchiveCamera): Promise<{
     );
   }
 
-  return { outcome: 'stored', capturedAt: timestamp, title: camera.title };
+  const result = {
+    cameraId: camera.id,
+    source: camera.source,
+    outcome: 'stored' as const,
+    capturedAt: timestamp,
+    title: camera.title,
+    sourceBytes: sourceBytes.length,
+    imageBytes: image.length,
+    vehicleCount,
+    flow,
+    embeddingTokens: embedding.inputTokens,
+  };
+  await recordObservation(frameId, result);
+  return result;
+}
+
+type CaptureObservation = Awaited<ReturnType<typeof saveFrame>>;
+
+async function recordObservation(frameId: number, result: CaptureObservation): Promise<void> {
+  const config = getCameraArchiveConfig();
+  await supabaseRequest(config, 'camera_observations', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      camera_id: result.cameraId,
+      source: result.source,
+      observed_at: result.capturedAt,
+      source_bytes: result.sourceBytes,
+      image_bytes: result.imageBytes,
+      vehicle_count: result.vehicleCount,
+      flow_value: result.flow?.value ?? null,
+      flow_label: result.flow?.label ?? null,
+      flow_distance_miles: result.flow?.distanceMiles ?? null,
+      frame_id: frameId,
+      outcome: result.outcome,
+      embedding_input_tokens: result.embeddingTokens,
+    }),
+  });
 }
 
 export async function captureSelectedCamera(cameraId: number, source: CameraSource) {

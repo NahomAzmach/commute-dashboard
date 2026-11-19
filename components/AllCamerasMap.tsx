@@ -193,8 +193,8 @@ export default function AllCamerasMap({ cameras }: { cameras: BrowseCamera[] }) 
               alt={`Current live camera still: ${selectedCamera.title}`}
             />
             <p className="camera-query-note">
-              Only this selected camera image will be saved and embedded. Other camera feeds will
-              not be fetched or processed.
+              Saving here processes only this selected image. Separately, six I-5 cameras are
+              sampled every five minutes for the bottleneck pilot.
             </p>
             <button
               className="camera-query-button camera-detail-save"

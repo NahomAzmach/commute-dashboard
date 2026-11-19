@@ -1,0 +1,1 @@
+export const CAMERA_ARCHIVE_PILOT_IDS = [9299, 9543, 9367, 9537, 9538, 9540] as const;

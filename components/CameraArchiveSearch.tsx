@@ -74,8 +74,8 @@ export default function CameraArchiveSearch() {
         </h2>
       </div>
       <p className="camera-insights-copy">
-        Describe a scene in plain language. EmbeddingGemma 2 compares your text with only the camera
-        images you have explicitly saved; it does not continuously process every feed.
+        Describe a scene in plain language. Hosted EmbeddingGemma 2 compares your text with saved
+        camera images from the last 24 hours.
       </p>
 
       <form className="camera-archive-form" onSubmit={submit}>
@@ -104,8 +104,6 @@ export default function CameraArchiveSearch() {
             <option value="1">Last hour</option>
             <option value="6">Last 6 hours</option>
             <option value="24">Last 24 hours</option>
-            <option value="168">Last 7 days</option>
-            <option value="720">Last 30 days</option>
           </select>
           <button className="camera-query-button" type="submit" disabled={loading}>
             {loading ? 'SEARCHING...' : 'SEARCH'}
@@ -129,7 +127,8 @@ export default function CameraArchiveSearch() {
       <p className="camera-query-note">
         Search results only include archived snapshots. A dot click shows the live image; choose
         &quot;Save and index this moment&quot; to store and vectorize that one camera frame. Similarity
-        scores rank results; they are not probabilities.
+        scores rank results; they are not probabilities. Six I-5 cameras are also sampled every
+        five minutes for the bottleneck pilot.
       </p>
 
       {error && (

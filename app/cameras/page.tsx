@@ -5,6 +5,7 @@ import AllCamerasMapLoader from '../../components/AllCamerasMapLoader';
 import LynnwoodCameraGrid from '../../components/LynnwoodCameraGrid';
 import CameraInsightSearch from '../../components/CameraInsightSearch';
 import CameraArchiveSearch from '../../components/CameraArchiveSearch';
+import CameraArchivePilotMetrics from '../../components/CameraArchivePilotMetrics';
 import type { BrowseCamera } from '../../components/AllCamerasMap';
 import { lynnwoodCameras } from '../../lib/lynnwoodCams';
 
@@ -84,6 +85,8 @@ export default async function AllCamerasPage() {
       <CameraInsightSearch />
 
       <CameraArchiveSearch />
+
+      <CameraArchivePilotMetrics />
 
       <LynnwoodCameraGrid />
 

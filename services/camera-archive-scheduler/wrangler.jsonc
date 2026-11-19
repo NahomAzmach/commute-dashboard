@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "commute-watch-camera-archive-scheduler",
+  "main": "src/index.mjs",
+  "compatibility_date": "2025-01-01",
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "vars": {
+    "CAPTURE_URL": "https://commute-dashboard-vijw.onrender.com/api/camera-archive/capture-scheduled"
+  }
+}

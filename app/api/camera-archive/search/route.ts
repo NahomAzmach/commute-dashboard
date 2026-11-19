@@ -11,7 +11,7 @@ import {
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
-const VALID_HOURS = new Set([1, 6, 24, 168, 720]);
+const VALID_HOURS = new Set([1, 6, 24]);
 const MAX_QUERY_LENGTH = 200;
 const MAX_RESULTS = 12;
 

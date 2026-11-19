@@ -814,6 +814,55 @@ h1.wordmark {
   margin: 16px 0;
 }
 
+.camera-pilot-metrics {
+  border-top: 1px solid var(--line-dim);
+  padding-top: 22px;
+}
+
+.camera-pilot-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.camera-pilot-summary span {
+  border: 1px solid var(--line-dim);
+  border-radius: 3px;
+  color: var(--text-primary);
+  font: 10px var(--font-mono);
+  padding: 6px 8px;
+}
+
+.camera-pilot-table-wrap {
+  max-height: 520px;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+.camera-pilot-table {
+  border-collapse: collapse;
+  font: 11px var(--font-mono);
+  min-width: 650px;
+  width: 100%;
+}
+
+.camera-pilot-table th,
+.camera-pilot-table td {
+  border-bottom: 1px solid var(--line-dim);
+  padding: 9px 10px;
+  text-align: left;
+}
+
+.camera-pilot-table th {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+.camera-pilot-table td {
+  color: var(--text-dim);
+}
+
 .camera-detail-backdrop {
   position: fixed;
   z-index: 1200;

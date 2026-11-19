@@ -35,7 +35,7 @@ flowchart TD
 
 ## Stack, roughly
 
-Next.js on Vercel, Upstash Redis for state + rate limiting, Upstash QStash for scheduled jobs, Gemini 2.5 Flash-Lite via Vercel's AI Gateway for the actual reads, and OSRM + Nominatim for the `/explore` routing/geocoding.
+Next.js on Render, Upstash Redis for state + rate limiting, Upstash QStash for scheduled jobs, Gemini 2.5 Flash-Lite via Vercel's AI Gateway for the actual reads, and OSRM + Nominatim for the `/explore` routing/geocoding.
 
 **WSDOT APIs:**
 - **Highway Cameras API** — the live still images every check is built on.
@@ -43,10 +43,11 @@ Next.js on Vercel, Upstash Redis for state + rate limiting, Upstash QStash for s
 
 ## Searchable camera moments
 
-I added a small experiment to **All Cameras**: click a WSDOT or Seattle DOT
-camera to save its current still, then search the saved moments in plain
-English. It only searches frames you chose to save—there's no camera-wide
-sampler or made-up history. For now, EmbeddingGemma 2 runs in a local worker;
-images go to private Cloudflare R2, with vectors in Supabase pgvector. See
-[`docs/camera-archive-setup.md`](docs/camera-archive-setup.md) for setup and
-the Render/local-worker limitation.
+The next experiment is narrower: sample six I-5 cameras near the Ship Canal
+Bridge and Mercer Street every five minutes, then compare YOLO vehicle counts
+with nearby WSDOT flow readings. Hosted EmbeddingGemma 2 makes the searchable
+archive independent of my laptop, while private R2 and Supabase keep only a
+24-hour window. The metrics panel tracks actual image sizes and model input
+tokens before I expand anything. See
+[`docs/camera-archive-setup.md`](docs/camera-archive-setup.md) for setup,
+retention, and the rough storage/quota math.
