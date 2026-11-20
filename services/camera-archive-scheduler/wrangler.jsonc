@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "commute-watch-camera-archive-scheduler",
+  "account_id": "9a5cfaea666377038e46dfb2e805e4dd",
   "main": "src/index.mjs",
   "compatibility_date": "2025-01-01",
   "triggers": {
